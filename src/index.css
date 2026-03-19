@@ -2,58 +2,45 @@
 
 @theme {
   --font-sans: 'Inter', sans-serif;
-  --color-court: #1a1a2e;
-  --color-court-light: #16213e;
-  --color-accent: #f97316;
-  --color-accent-hover: #ea580c;
-  --color-card: #0f3460;
-  --color-card-hover: #1a4a7a;
-  --color-gold: #fbbf24;
-  --color-gold-dim: #78716c;
+  --color-bg: #09090b;
+  --color-surface: #18181b;
+  --color-surface-elevated: #27272a;
+  --color-border: #27272a;
+  --color-accent: #10b981;
+  --color-accent-hover: #34d399;
 }
 
 body {
-  background-color: var(--color-court);
-  color: white;
+  background-color: var(--color-bg);
+  color: #fafafa;
   min-height: 100vh;
   margin: 0;
 }
 
-.card-pick {
-  transition: all 0.2s ease;
-  cursor: pointer;
-}
-.card-pick:hover {
-  transform: translateY(-4px);
-  box-shadow: 0 8px 30px rgba(249, 115, 22, 0.3);
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
 }
 
-.star-filled {
-  color: var(--color-gold);
-}
-.star-empty {
-  color: var(--color-gold-dim);
+.animate-in {
+  animation: fadeIn 0.2s ease forwards;
 }
 
-@keyframes fadeInUp {
-  from { opacity: 0; transform: translateY(20px); }
-  to { opacity: 1; transform: translateY(0); }
-}
-@keyframes scaleIn {
-  from { opacity: 0; transform: scale(0.9); }
-  to { opacity: 1; transform: scale(1); }
-}
-@keyframes slideReveal {
-  from { opacity: 0; transform: translateY(10px); }
-  to { opacity: 1; transform: translateY(0); }
+.bracket-scroll {
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: thin;
+  scrollbar-color: #3f3f46 transparent;
 }
 
-.animate-fade-in-up {
-  animation: fadeInUp 0.5s ease forwards;
+.bracket-scroll::-webkit-scrollbar {
+  height: 6px;
 }
-.animate-scale-in {
-  animation: scaleIn 0.3s ease forwards;
+
+.bracket-scroll::-webkit-scrollbar-track {
+  background: transparent;
 }
-.animate-reveal {
-  animation: slideReveal 0.4s ease forwards;
+
+.bracket-scroll::-webkit-scrollbar-thumb {
+  background-color: #3f3f46;
+  border-radius: 3px;
 }

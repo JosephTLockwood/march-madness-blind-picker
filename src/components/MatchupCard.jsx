@@ -1,42 +1,47 @@
 import StatBar from './StatBar';
 import { STAT_LABELS } from '../data/teams';
 
-function TeamCard({ label, team, onPick, side }) {
+function TeamCard({ funny, team, onPick }) {
   const statKeys = ['offense', 'defense', 'shooting', 'rebounding', 'schedule', 'overall'];
 
   return (
     <button
       onClick={onPick}
-      className={`card-pick flex-1 bg-card rounded-2xl p-6 border-2 border-transparent
-        hover:border-accent focus:border-accent focus:outline-none
-        ${side === 'left' ? 'md:rounded-r-lg' : 'md:rounded-l-lg'}`}
+      className="flex-1 flex flex-col min-h-0 bg-surface rounded-xl p-3 md:p-5 border border-border
+        hover:border-accent focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-bg
+        focus:outline-none transition-colors cursor-pointer"
     >
-      <h3 className="text-xl font-bold mb-4 text-white">{label}</h3>
-      <div className="space-y-1">
+      <div className="shrink-0 text-xl md:text-4xl mb-1 text-center">{funny.emoji}</div>
+      <h3 className="shrink-0 text-xs md:text-sm font-medium text-zinc-400 mb-1 text-center truncate">{funny.name}</h3>
+      <div className="flex-1 flex flex-col justify-evenly min-h-0">
         {statKeys.map((key) => (
           <StatBar key={key} label={STAT_LABELS[key]} stars={team.stars[key]} />
         ))}
+        <div className="flex items-center justify-between gap-2 pt-1 border-t border-border mt-1">
+          <span className="text-[10px] md:text-xs font-medium text-zinc-300 uppercase tracking-wide">Total</span>
+          <span className="text-xs md:text-sm font-semibold text-zinc-50">
+            {statKeys.reduce((sum, key) => sum + team.stars[key], 0)} / 30
+          </span>
+        </div>
       </div>
-      <div className="mt-5 bg-accent hover:bg-accent-hover text-white font-bold py-3 px-6 rounded-xl transition-colors text-sm uppercase tracking-wide">
+      <div className="shrink-0 mt-2 border border-accent text-accent hover:bg-accent hover:text-zinc-950 font-medium py-1 md:py-2 px-3 md:px-4 rounded-lg transition-colors text-xs md:text-sm">
         Pick This Team
       </div>
     </button>
   );
 }
 
-export default function MatchupCard({ teamA, teamB, onPick }) {
+export default function MatchupCard({ teamA, teamB, funnyNames, onPick }) {
   return (
-    <div className="animate-fade-in-up">
-      <div className="flex flex-col md:flex-row gap-4 md:gap-6 items-stretch max-w-3xl mx-auto">
-        <TeamCard label="Team A" team={teamA} onPick={() => onPick(teamA)} side="left" />
+    <div className="animate-in h-full">
+      <div className="flex flex-col sm:flex-row gap-2 md:gap-6 items-stretch h-full max-w-3xl mx-auto">
+        <TeamCard funny={funnyNames[teamA.id]} team={teamA} onPick={() => onPick(teamA)} />
 
         <div className="flex items-center justify-center shrink-0">
-          <div className="bg-court-light border-2 border-accent rounded-full w-14 h-14 flex items-center justify-center font-black text-accent text-lg">
-            VS
-          </div>
+          <span className="text-zinc-500 text-xs font-medium tracking-widest uppercase">vs</span>
         </div>
 
-        <TeamCard label="Team B" team={teamB} onPick={() => onPick(teamB)} side="right" />
+        <TeamCard funny={funnyNames[teamB.id]} team={teamB} onPick={() => onPick(teamB)} />
       </div>
     </div>
   );

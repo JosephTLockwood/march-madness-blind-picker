@@ -4,6 +4,8 @@ import ProgressBar from './components/ProgressBar';
 import RoundHeader from './components/RoundHeader';
 import RevealModal from './components/RevealModal';
 import { getFirstRoundMatchups, ROUND_NAMES, REGIONS } from './data/teams';
+import { assignFunnyNames } from './utils/funnyNames';
+import teams from './data/teams';
 
 const SCREENS = { LANDING: 'landing', PICKING: 'picking', ROUND_TRANSITION: 'round_transition', REVEAL: 'reveal' };
 
@@ -11,7 +13,8 @@ function buildNextRoundMatchups(winners) {
   const matchups = [];
   for (let i = 0; i < winners.length; i += 2) {
     if (winners[i + 1]) {
-      matchups.push({ teamA: winners[i], teamB: winners[i + 1] });
+      const swap = Math.random() < 0.5;
+      matchups.push({ teamA: swap ? winners[i + 1] : winners[i], teamB: swap ? winners[i] : winners[i + 1] });
     }
   }
   return matchups;
@@ -19,6 +22,7 @@ function buildNextRoundMatchups(winners) {
 
 function initState() {
   const firstRound = getFirstRoundMatchups();
+  const funnyNames = assignFunnyNames(teams);
   return {
     screen: SCREENS.LANDING,
     currentRound: 64,
@@ -26,6 +30,7 @@ function initState() {
     matchups: { 64: firstRound },
     winners: { 64: [], 32: [], 16: [], 8: [], 4: [], 2: [] },
     losers: { 64: [], 32: [], 16: [], 8: [], 4: [], 2: [] },
+    funnyNames,
   };
 }
 
@@ -122,48 +127,55 @@ export default function App() {
     return (
       <RevealModal
         bracketResults={bracketResults}
+        funnyNames={state.funnyNames}
         onClose={() => dispatch({ type: 'RESET' })}
       />
     );
   }
 
   return (
-    <div className="min-h-screen flex flex-col">
-      <header className="py-4 px-4 border-b border-gray-800">
+    <div className="h-dvh flex flex-col overflow-hidden">
+      <header className="py-2 px-3 border-b border-border">
         <div className="max-w-3xl mx-auto flex items-center justify-between">
-          <h1 className="text-lg font-bold text-white">
-            <span className="text-accent">Blind</span> Bracket
+          <h1 className="text-lg font-bold text-zinc-50 flex items-center gap-2">
+            <img src="/logo.png" alt="" className="w-7 h-7 rounded-full" />
+            <span><span className="text-accent">Blind</span> Bracket</span>
           </h1>
-          <div className="text-sm text-gray-400">
+          <div className="text-sm text-zinc-400">
             {totalPicks} / 63 picks
           </div>
         </div>
       </header>
 
-      <main className="flex-1 flex flex-col items-center justify-center px-4 py-8">
-        <ProgressBar
-          current={state.matchupIndex + 1}
-          total={totalInRound}
-          roundName={roundName}
-        />
+      <main className="flex-1 flex flex-col px-3 py-2 min-h-0">
+        <div className="shrink-0 w-full max-w-3xl mx-auto">
+          <ProgressBar
+            current={state.matchupIndex + 1}
+            total={totalInRound}
+            roundName={roundName}
+          />
+        </div>
 
         {currentMatchup && (
-          <MatchupCard
-            key={`${state.currentRound}-${state.matchupIndex}`}
-            teamA={currentMatchup.teamA}
-            teamB={currentMatchup.teamB}
-            onPick={(winner) => {
-              const loser = winner.id === currentMatchup.teamA.id
-                ? currentMatchup.teamB
-                : currentMatchup.teamA;
-              dispatch({ type: 'PICK', winner, loser });
-            }}
-          />
+          <div className="flex-1 min-h-0">
+            <MatchupCard
+              key={`${state.currentRound}-${state.matchupIndex}`}
+              teamA={currentMatchup.teamA}
+              teamB={currentMatchup.teamB}
+              funnyNames={state.funnyNames}
+              onPick={(winner) => {
+                const loser = winner.id === currentMatchup.teamA.id
+                  ? currentMatchup.teamB
+                  : currentMatchup.teamA;
+                dispatch({ type: 'PICK', winner, loser });
+              }}
+            />
+          </div>
         )}
 
-        <div className="mt-6 text-gray-500 text-sm max-w-md text-center">
+        <p className="shrink-0 mt-1 text-zinc-500 text-xs text-center">
           Pick the team with better stats. No names, no bias — just numbers.
-        </div>
+        </p>
       </main>
     </div>
   );
@@ -171,44 +183,27 @@ export default function App() {
 
 function LandingScreen({ onStart }) {
   return (
-    <div className="min-h-screen flex items-center justify-center px-4">
-      <div className="text-center max-w-lg animate-fade-in-up">
-        <div className="text-7xl mb-6">🏀</div>
-        <h1 className="text-5xl md:text-6xl font-black text-white mb-4">
+    <div className="h-dvh flex items-center justify-center px-4">
+      <div className="text-center max-w-lg">
+        <img src="/logo.png" alt="Blind Bracket" className="w-20 h-20 sm:w-40 sm:h-40 mx-auto mb-3 sm:mb-6 rounded-full" />
+        <h1 className="text-2xl sm:text-3xl md:text-4xl font-bold text-zinc-50 mb-2 sm:mb-3">
           <span className="text-accent">Blind</span> Bracket
         </h1>
-        <p className="text-gray-400 text-lg mb-2">
+        <p className="text-zinc-400 mb-2">
           March Madness. No names. No bias.
         </p>
-        <p className="text-gray-500 mb-8 leading-relaxed">
+        <p className="text-zinc-500 text-xs sm:text-sm mb-4 sm:mb-8 leading-relaxed">
           You'll see two teams side-by-side with only their star ratings.
           Pick who you think is better. Build your entire bracket blind,
           then see who you actually chose.
         </p>
-        <div className="space-y-3">
-          <button
-            onClick={onStart}
-            className="bg-accent hover:bg-accent-hover text-white font-bold py-4 px-12 rounded-xl text-lg transition-colors w-full sm:w-auto"
-          >
-            Start Picking
-          </button>
-          <div className="text-gray-600 text-sm">63 games to fill your bracket</div>
-        </div>
-
-        <div className="mt-10 grid grid-cols-3 gap-4 text-center text-sm">
-          <div className="bg-card rounded-xl p-4">
-            <div className="text-2xl mb-1">★</div>
-            <div className="text-gray-400">Star ratings<br />1 to 5</div>
-          </div>
-          <div className="bg-card rounded-xl p-4">
-            <div className="text-2xl mb-1">🙈</div>
-            <div className="text-gray-400">No team names<br />or seeds</div>
-          </div>
-          <div className="bg-card rounded-xl p-4">
-            <div className="text-2xl mb-1">🏆</div>
-            <div className="text-gray-400">Big reveal<br />at the end</div>
-          </div>
-        </div>
+        <button
+          onClick={onStart}
+          className="bg-accent hover:bg-accent-hover text-zinc-950 font-medium py-2.5 px-6 rounded-lg text-sm transition-colors"
+        >
+          Start Picking
+        </button>
+        <p className="text-zinc-600 text-xs mt-3">Star ratings only · No names or seeds · Full reveal at the end</p>
       </div>
     </div>
   );

@@ -1,12 +1,13 @@
 export default function StatBar({ label, stars }) {
   return (
-    <div className="flex items-center justify-between gap-3 py-1">
-      <span className="text-sm text-gray-400 w-28 text-left shrink-0">{label}</span>
-      <div className="flex gap-0.5">
+    <div className="flex items-center justify-between gap-2">
+      <span className="text-[10px] md:text-xs text-zinc-400 uppercase tracking-wide truncate">{label}</span>
+      <div className="flex gap-0.5 md:gap-1 shrink-0">
         {[1, 2, 3, 4, 5].map((i) => (
-          <span key={i} className={`text-lg ${i <= stars ? 'star-filled' : 'star-empty'}`}>
-            ★
-          </span>
+          <div
+            key={i}
+            className={`w-1.5 h-1.5 md:w-2 md:h-2 rounded-full ${i <= stars ? 'bg-accent' : 'bg-surface-elevated'}`}
+          />
         ))}
       </div>
     </div>

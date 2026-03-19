@@ -1,81 +1,55 @@
 import { useState, useEffect } from 'react';
-import { REGIONS, ROUND_NAMES } from '../data/teams';
+import { Trophy } from 'lucide-react';
+import BracketDisplay from './BracketDisplay';
 
-export default function RevealModal({ bracketResults, onClose }) {
-  const [revealedRound, setRevealedRound] = useState(-1);
-
-  const rounds = [64, 32, 16, 8, 4, 2];
+export default function RevealModal({ bracketResults, funnyNames, onClose }) {
+  const [revealed, setRevealed] = useState(false);
 
   useEffect(() => {
-    // Animate reveal round by round
-    const timer = setTimeout(() => {
-      if (revealedRound < rounds.length - 1) {
-        setRevealedRound(r => r + 1);
-      }
-    }, revealedRound === -1 ? 500 : 800);
+    const timer = setTimeout(() => setRevealed(true), 1000);
     return () => clearTimeout(timer);
-  }, [revealedRound]);
+  }, []);
 
   const champion = bracketResults[2]?.[0];
 
   return (
-    <div className="fixed inset-0 bg-court/95 z-50 overflow-y-auto">
-      <div className="min-h-screen py-8 px-4">
-        <div className="max-w-4xl mx-auto">
-          <div className="text-center mb-8 animate-scale-in">
-            <div className="text-5xl mb-3">🏆</div>
-            <h2 className="text-4xl md:text-5xl font-black text-white mb-2">Bracket Reveal</h2>
-            <p className="text-gray-400 text-lg">Let's see who you actually picked!</p>
+    <div className="fixed inset-0 bg-bg/95 backdrop-blur-sm z-50 overflow-y-auto">
+      <div className="min-h-screen py-4 px-3 md:py-8 md:px-4">
+        <div className="max-w-6xl mx-auto">
+          <div className="text-center mb-4 md:mb-8 animate-in">
+            <h2 className="text-xl md:text-3xl font-bold text-zinc-50 mb-1">Bracket Reveal</h2>
+            <p className="text-zinc-400 text-sm">Let's see who you actually picked</p>
           </div>
 
-          {champion && revealedRound >= rounds.length - 1 && (
-            <div className="text-center mb-10 animate-scale-in">
-              <div className="bg-gradient-to-r from-yellow-600/20 via-yellow-500/30 to-yellow-600/20 border-2 border-yellow-500/50 rounded-2xl p-6 inline-block">
-                <p className="text-yellow-500 text-sm font-semibold uppercase tracking-wider mb-1">Your Champion</p>
-                <p className="text-3xl md:text-4xl font-black text-white">
+          {champion && revealed && (
+            <div className="text-center mb-4 md:mb-10 animate-in">
+              <div className="bg-surface border border-accent rounded-xl p-3 md:p-6 inline-block">
+                <div className="text-2xl md:text-4xl mb-1 md:mb-2">{funnyNames[champion.id]?.emoji}</div>
+                <div className="flex items-center justify-center gap-2 mb-2">
+                  <Trophy className="w-5 h-5 text-accent" />
+                  <p className="text-accent text-xs font-medium uppercase tracking-wider">Your Champion</p>
+                </div>
+                <p className="text-zinc-500 text-sm mb-1">{funnyNames[champion.id]?.name}</p>
+                <p className="text-xl md:text-2xl font-bold text-zinc-50">
                   ({champion.seed}) {champion.name}
                 </p>
               </div>
             </div>
           )}
 
-          {rounds.map((round, roundIdx) => (
-            <div
-              key={round}
-              className={`mb-8 transition-all duration-500 ${roundIdx <= revealedRound ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-4'}`}
-            >
-              <h3 className="text-xl font-bold text-accent mb-3 border-b border-gray-700 pb-2">
-                {ROUND_NAMES[round]}
-              </h3>
-              <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-2">
-                {(bracketResults[round] || []).map((winner, i) => {
-                  const loser = bracketResults[`${round}_losers`]?.[i];
-                  return (
-                    <div key={i} className="animate-reveal bg-card rounded-lg p-3 text-sm"
-                      style={{ animationDelay: `${i * 100}ms` }}>
-                      <div className="text-white font-semibold">
-                        <span className="text-accent">({winner.seed})</span> {winner.name}
-                      </div>
-                      {loser && (
-                        <div className="text-gray-500 text-xs mt-0.5">
-                          beat ({loser.seed}) {loser.name}
-                        </div>
-                      )}
-                    </div>
-                  );
-                })}
-              </div>
+          {revealed && (
+            <div className="animate-in">
+              <BracketDisplay bracketResults={bracketResults} />
             </div>
-          ))}
+          )}
 
-          {/* Stats summary */}
-          {revealedRound >= rounds.length - 1 && (
-            <div className="mt-8 animate-fade-in-up">
+          {revealed && (
+            <div className="mt-4 md:mt-8 animate-in">
               <SummaryStats bracketResults={bracketResults} />
-              <div className="text-center mt-6">
+              <div className="text-center mt-4 md:mt-6">
                 <button
                   onClick={onClose}
-                  className="bg-accent hover:bg-accent-hover text-white font-bold py-3 px-8 rounded-xl transition-colors"
+                  className="bg-accent hover:bg-accent-hover text-zinc-950 font-medium py-2.5 px-6 rounded-lg text-sm transition-colors"
                 >
                   Pick Again
                 </button>
@@ -109,20 +83,20 @@ function SummaryStats({ bracketResults }) {
   const madnessScore = Math.round((upsets / total) * 100);
 
   return (
-    <div className="bg-court-light rounded-2xl p-6 border border-gray-700">
-      <h3 className="text-lg font-bold text-white mb-4 text-center">Your Bracket Summary</h3>
+    <div className="bg-surface rounded-xl p-4 md:p-6 border border-border">
+      <h3 className="text-xs md:text-sm font-medium text-zinc-50 mb-3 md:mb-4 text-center uppercase tracking-wide">Your Bracket Summary</h3>
       <div className="grid grid-cols-3 gap-4 text-center">
         <div>
-          <div className="text-2xl font-black text-green-400">{chalk}</div>
-          <div className="text-xs text-gray-400 mt-1">Chalk Picks</div>
+          <div className="text-2xl font-bold text-zinc-50">{chalk}</div>
+          <div className="text-xs text-zinc-500 mt-1">Chalk Picks</div>
         </div>
         <div>
-          <div className="text-2xl font-black text-red-400">{upsets}</div>
-          <div className="text-xs text-gray-400 mt-1">Upsets</div>
+          <div className="text-2xl font-bold text-zinc-50">{upsets}</div>
+          <div className="text-xs text-zinc-500 mt-1">Upsets</div>
         </div>
         <div>
-          <div className="text-2xl font-black text-accent">{madnessScore}%</div>
-          <div className="text-xs text-gray-400 mt-1">Madness Score</div>
+          <div className="text-2xl font-bold text-accent">{madnessScore}%</div>
+          <div className="text-xs text-zinc-500 mt-1">Madness Score</div>
         </div>
       </div>
     </div>
