@@ -1,0 +1,59 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: 'Inter', sans-serif;
+  --color-court: #1a1a2e;
+  --color-court-light: #16213e;
+  --color-accent: #f97316;
+  --color-accent-hover: #ea580c;
+  --color-card: #0f3460;
+  --color-card-hover: #1a4a7a;
+  --color-gold: #fbbf24;
+  --color-gold-dim: #78716c;
+}
+
+body {
+  background-color: var(--color-court);
+  color: white;
+  min-height: 100vh;
+  margin: 0;
+}
+
+.card-pick {
+  transition: all 0.2s ease;
+  cursor: pointer;
+}
+.card-pick:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 8px 30px rgba(249, 115, 22, 0.3);
+}
+
+.star-filled {
+  color: var(--color-gold);
+}
+.star-empty {
+  color: var(--color-gold-dim);
+}
+
+@keyframes fadeInUp {
+  from { opacity: 0; transform: translateY(20px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes scaleIn {
+  from { opacity: 0; transform: scale(0.9); }
+  to { opacity: 1; transform: scale(1); }
+}
+@keyframes slideReveal {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.animate-fade-in-up {
+  animation: fadeInUp 0.5s ease forwards;
+}
+.animate-scale-in {
+  animation: scaleIn 0.3s ease forwards;
+}
+.animate-reveal {
+  animation: slideReveal 0.4s ease forwards;
+}
